@@ -14,6 +14,17 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
+      - name: Check original game
+        run: |
+          echo "Checking game file..."
+          test -s www/index.html
+          SIZE=$(wc -c < www/index.html)
+          echo "Game size: $SIZE bytes"
+          if [ "$SIZE" -lt 1000000 ]; then
+            echo "ERROR: Game file is too small!"
+            exit 1
+          fi
+
       - name: Setup Node
         uses: actions/setup-node@v4
         with:
@@ -28,20 +39,37 @@ jobs:
       - name: Install dependencies
         run: npm install
 
-      - name: Add Android platform
+      - name: Add Android
         run: npx cap add android
 
-      - name: Sync game files
+      - name: Sync game
         run: npx cap sync android
+
+      - name: Verify Android game copy
+        run: |
+          FILE="android/app/src/main/assets/public/index.html"
+          test -s "$FILE"
+          SIZE=$(wc -c < "$FILE")
+          echo "Android game size: $SIZE bytes"
+          if [ "$SIZE" -lt 1000000 ]; then
+            echo "ERROR: Game was not copied correctly!"
+            exit 1
+          fi
 
       - name: Build APK
         run: |
-          chmod +x android/gradlew
           cd android
+          chmod +x gradlew
           ./gradlew assembleDebug
+
+      - name: Verify APK
+        run: |
+          APK="android/app/build/outputs/apk/debug/app-debug.apk"
+          test -s "$APK"
+          unzip -l "$APK" | grep "assets/public/index.html"
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
           name: DESERT-DRIFT-APK
-          path: android/app/build/outputs/apk/debug/*.apk
+          path: android/app/build/outputs/apk/debug/app-debug.apk
