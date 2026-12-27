@@ -1,0 +1,14 @@
+{
+  "appId": "com.desertdrift.game",
+  "appName": "DESERT DRIFT",
+  "webDir": "www",
+  "server": {
+    "androidScheme": "https"
+  },
+  "plugins": {
+    "StatusBar": {
+      "overlaysWebView": true,
+      "style": "DARK"
+    }
+  }
+}
